@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sheet Manager Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6075AC;
+            --light-bg: #E7E7F1;
+            --body-bg: #F9F8FE;
+            --white: #ffffff;
+            --text: #333;
+            --shadow: 0 4px 12px rgba(96, 117, 172, 0.12);
+        }
+
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background-color: var(--body-bg);
+            margin: 0;
+            padding-bottom: 90px;
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-radius: 0 0 20px 20px;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header h2 { margin: 0; font-size: 20px; }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: var(--white);
+            display: flex;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            height: 70px;
+            align-items: center;
+            z-index: 2000;
+            border: 1px solid var(--light-bg);
+        }
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: #888;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+        .nav-icon { font-size: 20px; margin-bottom: 4px; }
+
+        .page { display: none; padding: 15px; animation: slideUp 0.4s ease; }
+        .page.active { display: block; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: var(--white);
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            border: 1px solid var(--light-bg);
+        }
+
+        .picker-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+            gap: 8px;
+            background: var(--light-bg);
+            padding: 12px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+        .letter-btn {
+            height: 38px;
+            background: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+        }
+        .letter-btn.selected { background: var(--primary); color: white; }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            background: var(--body-bg);
+            border: 1px solid var(--light-bg);
+            border-radius: 12px;
+            padding: 2px 12px;
+        }
+        .input-row label { width: 55px; font-weight: bold; font-size: 13px; color: var(--primary); }
+        .input-row input { flex: 1; border: none; padding: 12px; font-size: 14px; outline: none; background: transparent; }
+
+        .main-btn {
+            width: 100%; border: none; padding: 15px; border-radius: 12px;
+            font-weight: bold; font-size: 15px; cursor: pointer;
+            display: flex; justify-content: center; align-items: center; gap: 8px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); margin-top: 10px; }
+
+        .table-container { width: 100%; overflow-x: auto; border-radius: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { background: var(--light-bg); color: var(--primary); font-size: 12px; padding: 12px; text-align: left; }
+        td { padding: 12px; font-size: 13px; border-bottom: 1px solid var(--light-bg); background: #fff; }
+        .thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+
+        .link-item {
+            background: var(--white); border: 1px solid var(--light-bg);
+            border-radius: 15px; padding: 15px; margin-bottom: 12px;
+            position: relative; box-shadow: var(--shadow);
+        }
+        .link-title { font-weight: bold; color: var(--primary); font-size: 15px; display: block; }
+        .link-url { font-size: 12px; color: #777; word-break: break-all; width: 75%; display: block; }
+        .copy-btn {
+            position: absolute; right: 12px; top: 12px;
+            background: var(--primary); color: white; border: none;
+            padding: 8px 12px; border-radius: 8px; font-size: 12px;
+        }
+
+        #status {
+            position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+            padding: 10px 20px; border-radius: 12px; color: white;
+            display: none; z-index: 3000; font-size: 13px; font-weight: bold;
+        }
+
+        .settings-input {
+            width: 100%; padding: 10px; margin-top: 5px; border-radius: 8px;
+            border: 1px solid var(--light-bg); box-sizing: border-box;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2 id="pageTitle">Add Sheet Data</h2>
+</div>
+
+<div id="page_add" class="page active">
+    <div class="card">
+        <div class="picker-box" id="letterPicker"></div>
+        <div id="inputContainer"></div>
+        <button class="main-btn btn-primary" onclick="doSubmit()">🚀 ডাটা সেভ করুন</button>
+        <button class="main-btn btn-outline" onclick="fetchData()">🔄 লিস্ট রিফ্রেশ</button>
+    </div>
+
+    <div class="card" style="padding: 10px;">
+        <div class="table-container">
+            <table>
+                <thead id="tHead"></thead>
+                <tbody id="tBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" style="background: var(--light-bg);">
+        <p style="font-size: 12px; margin: 0; font-weight: bold; color: var(--primary);">⚙️ Sheet Configuration</p>
+        <input type="text" id="sheetId" class="settings-input" value="1_TcL70Cvg0EMiXRY2-G-gi-kBKIeb3dc75FMZbEZMo0">
+        <input type="text" id="sheetName" class="settings-input" value="Sheet1">
+        <button onclick="saveSettings()" class="main-btn btn-primary" style="padding: 8px; margin-top: 10px; font-size: 12px;">Update Settings</button>
+    </div>
+</div>
+
+<div id="page_store" class="page">
+    <div class="card">
+        <input type="text" id="linkTitle" placeholder="টাইটেল (যেমন: মুভি লিঙ্ক)" class="settings-input" style="padding: 12px; margin-bottom: 10px;">
+        <input type="text" id="linkVal" placeholder="URL লিঙ্কটি দিন" class="settings-input" style="padding: 12px; margin-bottom: 10px;">
+        <button id="saveLinkBtn" class="main-btn btn-primary" onclick="storeNavLink()">💾 লিঙ্ক সেভ করুন</button>
+    </div>
+    <div id="linksList"></div>
+</div>
+
+<div id="page_control" class="page">
+    <div class="card" style="text-align: center; padding: 50px 20px;">
+        <div style="font-size: 50px; margin-bottom: 15px;">🚀</div>
+        <h3 style="color: var(--primary);">Connected to Firebase</h3>
+        <p style="color: #888; font-size: 14px;">আপনার Store Link গুলো এখন অনলাইনে নিরাপদ।</p>
+    </div>
+</div>
+
+<div class="nav-bar">
+    <div class="nav-item active" onclick="showPage('add', this)">
+        <span class="nav-icon">➕</span>
+        <span>Add Data</span>
+    </div>
+    <div class="nav-item" onclick="showPage('store', this)">
+        <span class="nav-icon">📁</span>
+        <span>Store Link</span>
+    </div>
+    <div class="nav-item" onclick="showPage('control', this)">
+        <span class="nav-icon">⚙️</span>
+        <span>Control</span>
+    </div>
+</div>
+
+<div id="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+<script>
+    // Firebase Setup
+    const firebaseConfig = {
+        apiKey: "AIzaSyDbVxaSfpdsfizln0GFAKGiWEXNfQYH4_E",
+        authDomain: "my-glitch-file.firebaseapp.com",
+        databaseURL: "https://my-glitch-file-default-rtdb.firebaseio.com",
+        projectId: "my-glitch-file",
+        storageBucket: "my-glitch-file.firebasestorage.app",
+        messagingSenderId: "1094476421666",
+        appId: "1:1094476421666:android:2d1be461cb6e0ed05e887b"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // App Variables
+    const API_URL = "https://script.google.com/macros/s/AKfycbziK0Br84wVbYqvSI_Te9prLpyHoPaSdsWO18ye4muLRhfYOkyroV0XxPsOexVJk9N1GQ/exec";
+    let sId = localStorage.getItem('sId') || "1_TcL70Cvg0EMiXRY2-G-gi-kBKIeb3dc75FMZbEZMo0";
+    let sName = localStorage.getItem('sName') || "Sheet1";
+    let selectedCols = new Set();
+    let editKey = null;
+
+    // Navigation
+    function showPage(pageId, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        document.getElementById('page_' + pageId).classList.add('active');
+        el.classList.add('active');
+        const titles = { add: "Add Sheet Data", store: "Store Sheet Link", control: "Control Panel" };
+        document.getElementById('pageTitle').innerText = titles[pageId];
+    }
+
+    // Google Sheets Functions
+    function initPicker() {
+        const p = document.getElementById('letterPicker');
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').forEach(c => {
+            let b = document.createElement('button');
+            b.className = 'letter-btn'; b.innerText = c; b.id = 'btn-'+c;
+            b.onclick = () => {
+                if(selectedCols.has(c)) {
+                    selectedCols.delete(c); b.classList.remove('selected');
+                    document.getElementById('row-'+c).remove();
+                } else {
+                    selectedCols.add(c); b.classList.add('selected');
+                    let div = document.createElement('div');
+                    div.className = 'input-row'; div.id = 'row-'+c;
+                    div.innerHTML = `<label>Col ${c}</label><input type="text" class="data-in" data-col="${c}" placeholder="Data for ${c}">`;
+                    document.getElementById('inputContainer').appendChild(div);
+                }
+            };
+            p.appendChild(b);
+        });
+    }
+
+    async function fetchData() {
+        const b = document.getElementById("tBody");
+        b.innerHTML = "<tr><td colspan='10' style='text-align:center'>Loading...</td></tr>";
+        try {
+            const res = await fetch(`${API_URL}?func=ReadAll&SN=${sName}&ID=${sId}`);
+            const text = await res.text();
+            const rows = text.trim().split("\n");
+            let hCols = rows[0].split(",");
+            document.getElementById("tHead").innerHTML = `<tr><th>#</th>${hCols.map(h => `<th>${h}</th>`).join('')}<th>Action</th></tr>`;
+            b.innerHTML = "";
+            for(let i=1; i<rows.length; i++) {
+                let cs = rows[i].split(",");
+                let tr = document.createElement("tr");
+                let rH = `<td>${i+1}</td>` + cs.map(c => `<td>${c.includes('http') ? `<img src="${c}" class="thumb">` : c}</td>`).join('');
+                let encoded = encodeURIComponent(JSON.stringify(cs));
+                rH += `<td><button style="background:var(--primary);color:white;border:none;padding:5px;border-radius:4px" onclick="doEditRow(${i+1},'${encoded}')">Edit</button></td>`;
+                tr.innerHTML = rH; b.appendChild(tr);
+            }
+        } catch(e) { b.innerHTML = "<tr><td>Error loading!</td></tr>"; }
+    }
+
+    async function doSubmit() {
+        const inps = document.querySelectorAll('.data-in');
+        if(!inps.length) return alert("Select Columns!");
+        let q = `func=Create&SN=${sName}&ID=${sId}`;
+        inps.forEach(i => q += `&${i.dataset.col}=${encodeURIComponent(i.value)}`);
+        msg("Saving...", "#6075AC");
+        await fetch(`${API_URL}?${q}`, {mode: 'no-cors'});
+        msg("Saved!", "#28a745");
+        inps.forEach(i => i.value = ""); fetchData();
+    }
+
+    // Firebase Store Link Functions
+    function storeNavLink() {
+        const title = document.getElementById('linkTitle').value;
+        const url = document.getElementById('linkVal').value;
+        if(!title || !url) return alert("সবগুলো ঘর পূরণ করুন");
+
+        if(editKey) {
+            db.ref('storedLinks/' + editKey).update({ title, url });
+            editKey = null;
+            document.getElementById('saveLinkBtn').innerText = "💾 লিঙ্ক সেভ করুন";
+        } else {
+            db.ref('storedLinks').push({ title, url });
+        }
+        
+        document.getElementById('linkTitle').value = "";
+        document.getElementById('linkVal').value = "";
+        msg("লিঙ্ক আপডেট হয়েছে", "#28a745");
+    }
+
+    function renderFirebaseLinks() {
+        db.ref('storedLinks').on('value', (snapshot) => {
+            const list = document.getElementById('linksList');
+            list.innerHTML = "";
+            snapshot.forEach((child) => {
+                const data = child.val();
+                const key = child.key;
+                list.innerHTML += `
+                    <div class="link-item">
+                        <span class="link-title">${data.title}</span>
+                        <span class="link-url">${data.url}</span>
+                        <button class="copy-btn" onclick="copyLink('${data.url}')">Copy</button>
+                        <div style="margin-top:10px;">
+                            <button style="font-size:11px; background:var(--light-bg); border:none; padding:6px 12px; border-radius:6px; color:var(--primary);" onclick="editFirebaseL('${key}', '${data.title}', '${data.url}')">Edit</button>
+                            <button style="font-size:11px; background:#ffebeb; border:none; padding:6px 12px; border-radius:6px; color:#ff4d4d;" onclick="deleteFirebaseL('${key}')">Delete</button>
+                        </div>
+                    </div>`;
+            });
+        });
+    }
+
+    function editFirebaseL(key, title, url) {
+        document.getElementById('linkTitle').value = title;
+        document.getElementById('linkVal').value = url;
+        editKey = key;
+        document.getElementById('saveLinkBtn').innerText = "🆙 আপডেট করুন";
+        window.scrollTo(0,0);
+    }
+
+    function deleteFirebaseL(key) {
+        if(confirm("মুছে ফেলতে চান?")) db.ref('storedLinks/' + key).remove();
+    }
+
+    function copyLink(url) {
+        navigator.clipboard.writeText(url);
+        msg("URL Copied!", "#6075AC");
+    }
+
+    function saveSettings() {
+        localStorage.setItem('sId', document.getElementById('sheetId').value);
+        localStorage.setItem('sName', document.getElementById('sheetName').value);
+        msg("Settings Updated!", "#28a745");
+    }
+
+    function msg(m, c) {
+        const s = document.getElementById("status");
+        s.innerText = m; s.style.background = c; s.style.display = "block";
+        setTimeout(()=> s.style.display = "none", 2500);
+    }
+
+    window.onload = () => { initPicker(); fetchData(); renderFirebaseLinks(); };
+</script>
+</body>
+</html>
